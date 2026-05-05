@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4Patitas Pet Shop – Inventario y Facturación</title>
+  <link rel="icon" href="assets/logo-4patitas.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <img id="app-logo" src="assets/logo-4patitas.jpg" alt="Logo 4Patitas Pet Shop" onerror="this.src='';this.style.display='none'"/>
+    <div>
+      <h1 id="store-name">4Patitas Pet Shop</h1>
+      <small id="store-rif">RIF: J-00000000-0</small>
+    </div>
+    <div class="header-actions">
+      <button id="btn-save" class="primary">💾 Guardar respaldo</button>
+      <button id="btn-load" class="secondary">📂 Cargar respaldo</button>
+      <input id="backup-file" type="file" accept="application/json" style="display:none"/>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="dashboard" class="active">📊 Tablero</button>
+    <button data-tab="inventario">📦 Inventario</button>
+    <button data-tab="tienda">🛍️ Tienda</button>
+    <button data-tab="facturas">🧾 Facturación</button>
+    <button data-tab="clientes">👥 Clientes</button>
+    <button data-tab="reportes">📈 Reportes</button>
+    <button data-tab="config">⚙️ Configuración</button>
+  </nav>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="dashboard" class="tab-panel active">
+      <div class="cards">
+        <div class="card">
+          <h3>Ventas (hoy)</h3>
+          <div class="big" id="kpi-ventas-hoy">0</div>
+        </div>
+        <div class="card">
+          <h3>Ingresos (hoy)</h3>
+          <div class="big" id="kpi-ingresos-hoy">0</div>
+        </div>
+        <div class="card">
+          <h3>Productos en inventario</h3>
+          <div class="big" id="kpi-productos">0</div>
+        </div>
+        <div class="card warn">
+          <h3>Stock bajo</h3>
+          <div class="big" id="kpi-stock-bajo">0</div>
+        </div>
+      </div>
+      <canvas id="chart-ventas" height="160"></canvas>
+    </section>
+
+    <!-- Inventario -->
+    <section id="inventario" class="tab-panel">
+      <div class="toolbar">
+        <button id="btn-nuevo-producto" class="primary">➕ Nuevo producto</button>
+        <label class="file-btn">⬆️ Importar CSV
+          <input id="file-import" type="file" accept=".csv" />
+        </label>
+        <button id="btn-export" class="secondary">⬇️ Exportar CSV</button>
+        <input id="buscar-producto" type="search" placeholder="Buscar por nombre, SKU o categoría" />
+      </div>
+      <div class="table-wrap">
+        <table id="tabla-inventario">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Costo</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Imagen</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tienda / Carrito -->
+    <section id="tienda" class="tab-panel">
+      <div class="store-toolbar">
+        <input id="buscar-tienda" type="search" placeholder="Buscar productos..." />
+        <select id="filtrar-categoria"><option value="">Todas las categorías</option></select>
+      </div>
+      <div id="grid-productos" class="grid"></div>
+      <aside id="carrito" class="cart">
+        <h3>🛒 Carrito</h3>
+        <div id="cart-items"></div>
+        <div class="cart-summary">
+          <label>IVA (%) <input id="cart-iva" type="number" min="0" step="0.01" /></label>
+          <div>Subtotal: <strong id="cart-subtotal">0</strong></div>
+          <div>IVA: <strong id="cart-iva-amount">0</strong></div>
+          <div>Total: <strong id="cart-total">0</strong></div>
+          <button id="btn-checkout" class="primary" disabled>Continuar</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Facturación -->
+    <section id="facturas" class="tab-panel">
+      <div class="toolbar">
+        <input id="buscar-factura" type="search" placeholder="Buscar por N° factura o cliente" />
+      </div>
+      <div class="table-wrap">
+        <table id="tabla-facturas">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Moneda</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Clientes -->
+    <section id="clientes" class="tab-panel">
+      <div class="toolbar">
+        <button id="btn-nuevo-cliente" class="primary">➕ Nuevo cliente</button>
+        <input id="buscar-cliente" type="search" placeholder="Buscar cliente" />
+      </div>
+      <div class="table-wrap">
+        <table id="tabla-clientes">
+          <thead>
+            <tr><th>Nombre</th><th>Documento</th><th>Email</th><th>Teléfono</th><th>Dirección</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reportes -->
+    <section id="reportes" class="tab-panel">
+      <div class="cards">
+        <div class="card"><h3>Ventas por día (últimos 7)</h3><canvas id="chart-7dias" height="140"></canvas></div>
+        <div class="card"><h3>Top productos</h3><ul id="top-productos"></ul></div>
+        <div class="card"><h3>Stock bajo</h3><ul id="lista-stock-bajo"></ul></div>
+      </div>
+    </section>
+
+    <!-- Configuración -->
+    <section id="config" class="tab-panel">
+      <form id="form-config" class="form-grid">
+        <label>Nombre de la tienda <input name="storeName" required/></label>
+        <label>RIF <input name="rif"/></label>
+        <label>Dirección <input name="address"/></label>
+        <label>Moneda (VES/USD) <input name="currency" value="VES"/></label>
+        <label>IVA (%) <input name="iva" type="number" step="0.01" value="16"/></label>
+        <label>Ruta/URL del logo <input name="logoPath" placeholder="assets/logo-4patitas.jpg"/></label>
+        <button class="primary" type="submit">Guardar</button>
+      </form>
+      <p class="hint">Coloca el archivo de logo en <code>assets/</code> y apunta su ruta arriba. El archivo cargado por ti se llamaba
+      <code>logo 4 patitas.jpg</code>; puedes renombrarlo a <code>logo-4patitas.jpg</code>.</p>
+    </section>
+  </main>
+
+  <!-- Modales reutilizables -->
+  <dialog id="modal-producto" class="modal">
+    <form method="dialog" id="form-producto" class="form-grid">
+      <h3>Producto</h3>
+      <input type="hidden" name="id" />
+      <label>SKU <input name="sku" required/></label>
+      <label>Nombre <input name="name" required/></label>
+      <label>Categoría <input name="category"/></label>
+      <label>Costo <input name="cost" type="number" step="0.01" min="0"/></label>
+      <label>Precio <input name="price" type="number" step="0.01" min="0" required/></label>
+      <label>Stock <input name="stock" type="number" step="1" min="0" required/></label>
+      <label>Stock mínimo <input name="minStock" type="number" step="1" min="0" value="3"/></label>
+      <label>Imagen (URL o ruta) <input name="image" placeholder="assets/croquetas.jpg"/></label>
+      <label class="span-2">Descripción
+        <textarea name="description"></textarea>
+      </label>
+      <menu>
+        <button value="cancel">Cancelar</button>
+        <button value="save" class="primary">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="modal-cliente" class="modal">
+    <form method="dialog" id="form-cliente" class="form-grid">
+      <h3>Cliente</h3>
+      <input type="hidden" name="id" />
+      <label>Nombre/Razón Social <input name="name" required/></label>
+      <label>Cédula/RIF <input name="document" required/></label>
+      <label>Correo <input name="email" type="email"/></label>
+      <label>Teléfono <input name="phone"/></label>
+      <label class="span-2">Dirección <textarea name="address"></textarea></label>
+      <menu>
+        <button value="cancel">Cancelar</button>
+        <button value="save" class="primary">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="modal-checkout" class="modal">
+    <form method="dialog" id="form-checkout" class="form-grid">
+      <h3>Checkout</h3>
+      <label>Cliente existente
+        <select name="customerId" id="checkout-customer"></select>
+      </label>
+      <div class="or">o</div>
+      <label>Nuevo cliente (nombre) <input name="newCustomerName" /></label>
+      <label>Documento <input name="newCustomerDocument" /></label>
+      <label>Correo <input name="newCustomerEmail" type="email" /></label>
+      <label>Teléfono <input name="newCustomerPhone" /></label>
+      <label class="span-2">Dirección <textarea name="newCustomerAddress"></textarea></label>
+      <label>Método de pago <input name="paymentMethod" placeholder="Efectivo, Zelle, Pago Móvil..."/></label>
+      <menu>
+        <button value="cancel">Cancelar</button>
+        <button value="pay" class="primary">Generar factura</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="modal-factura" class="modal invoice-modal">
+    <article id="invoice"></article>
+    <menu>
+      <button id="btn-print">🖨️ Imprimir / PDF</button>
+      <button id="btn-cerrar-factura">Cerrar</button>
+    </menu>
+  </dialog>
+
+  <input id="file-csv-dummy" type="file" accept=".csv" style="display:none"/>
+
+  <script src="app.js"></script>
+</body>
+</html>
